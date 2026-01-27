@@ -1,6 +1,7 @@
 package org.firstinspires.ftc.teamcode.robot;
 
 import com.qualcomm.robotcore.hardware.DcMotor;
+import com.qualcomm.robotcore.hardware.DcMotorEx;
 import com.qualcomm.robotcore.hardware.DcMotorSimple;
 import com.qualcomm.robotcore.hardware.HardwareMap;
 import com.qualcomm.robotcore.hardware.Servo;
@@ -10,6 +11,8 @@ import org.firstinspires.ftc.teamcode.util.StateMachine;
 public class Sorter {
 
     private DcMotor middleWheel;
+
+    private DcMotorEx flywheel;
 
 
     private Servo ramp;
@@ -24,10 +27,13 @@ public class Sorter {
     private enum States {
         SPAM,
         SORTING,
+
+        SHOOTING,
     };
 
     public enum Command {
-        TOGGLE
+        TOGGLE,
+        LAUNCH,
     };
 
     private Command unexecutedCommand = null;
@@ -46,13 +52,24 @@ public class Sorter {
         ramp = hardwareMap.get(Servo.class, "ramp");
         barrier = hardwareMap.get(Servo.class, "barrier" );
 
+        flywheel = hardwareMap.get(DcMotorEx.class, "flywheel");
+        flywheel.setDirection(DcMotorSimple.Direction.REVERSE);
+
         spammingPose();
 
         setupFSM();
     }
 
-    public void gather(){
-        middleWheel.setPower(1);
+    public void gather(double power){
+        middleWheel.setPower(power);
+    }
+
+    public void startFlywheel(){
+        flywheel.setVelocity(6000);
+    }
+
+    public void stopFlywheel(){
+        flywheel.setVelocity(0);
     }
 
 
@@ -82,6 +99,10 @@ public class Sorter {
                 unexecutedCommand = null;
                 return States.SORTING;
             }
+            if(unexecutedCommand == Command.LAUNCH){
+                unexecutedCommand = null;
+                return States.SHOOTING;
+            }
             return null;
         });
 
@@ -96,6 +117,8 @@ public class Sorter {
             }
             return null;
         });
+
+
     }
 
     public void updateFSM(){

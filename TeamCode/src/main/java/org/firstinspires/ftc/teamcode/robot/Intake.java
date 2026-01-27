@@ -1,6 +1,7 @@
 package org.firstinspires.ftc.teamcode.robot;
 
 import com.qualcomm.robotcore.hardware.DcMotor;
+import com.qualcomm.robotcore.hardware.Gamepad;
 import com.qualcomm.robotcore.hardware.HardwareMap;
 
 public class Intake {
@@ -10,12 +11,12 @@ public class Intake {
         intakeMotor = hardwareMap.get(DcMotor.class, "intake");
     }
 
-    public void gather(){
-        intakeMotor.setPower(1);
+    public void gather(double power){
+        intakeMotor.setPower(power );
     }
 
-    public void eject(){
-        intakeMotor.setPower(-1);
+    public void eject(double power){
+        intakeMotor.setPower(-power);
     }
 
     public void stop(){
